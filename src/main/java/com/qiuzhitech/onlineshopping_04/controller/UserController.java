@@ -7,13 +7,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.util.ArrayList;
+import javax.annotation.Resource;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @Controller
 public class UserController {
+    @Resource(name = "nobody")
+    OnlineShoppingUser user;
+
     Map<String, OnlineShoppingUser> users = new HashMap<>();
     @PostMapping("/users")
     public String createUser(@RequestParam("name") String name,
@@ -28,14 +30,14 @@ public class UserController {
     @GetMapping("/users")
     public String getUser(@RequestParam("name") String name,
                           Map<String, Object> resultMap) {
-        OnlineShoppingUser onlineShoppingUser = users.getOrDefault(name, new OnlineShoppingUser("No such Person", "@"));
+        OnlineShoppingUser onlineShoppingUser = users.getOrDefault(name, user);
         resultMap.put("abc", onlineShoppingUser);
         return "user_detail";
     }
 
     @GetMapping("/users2")
     public ModelAndView getUser2(@RequestParam("name") String name) {
-        OnlineShoppingUser onlineShoppingUser = users.getOrDefault(name, new OnlineShoppingUser("No such Person", "@"));
+        OnlineShoppingUser onlineShoppingUser = users.getOrDefault(name, user);
         ModelAndView modelAndView = new ModelAndView();
         modelAndView.addObject("abc", onlineShoppingUser);
         modelAndView.setViewName("user_detail");
