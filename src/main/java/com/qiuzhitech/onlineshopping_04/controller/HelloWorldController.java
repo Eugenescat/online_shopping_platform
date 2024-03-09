@@ -7,10 +7,10 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
 
 @RestController
-class HelloWolrdController {
+class HelloWorldController {
     @Resource
     DependencyA dependencyA;
-    public HelloWolrdController(DependencyA a) {
+    public HelloWorldController(DependencyA a) {
         this.dependencyA = a;
     }
 
