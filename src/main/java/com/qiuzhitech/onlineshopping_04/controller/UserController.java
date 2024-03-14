@@ -2,9 +2,7 @@ package com.qiuzhitech.onlineshopping_04.controller;
 
 import com.qiuzhitech.onlineshopping_04.model.OnlineShoppingUser;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.annotation.Resource;
@@ -18,23 +16,53 @@ public class UserController {
 
     Map<String, OnlineShoppingUser> users = new HashMap<>();
     @PostMapping("/users")
-    public String createUser(@RequestParam("name") String name,
+    public String createUser(@RequestParam("id") String id,
+                             @RequestParam("name") String name,
                              @RequestParam("email") String email,
                              Map<String, Object> resultMap) {
-        OnlineShoppingUser user = new OnlineShoppingUser(name, email);
-        users.put(name, user);
+        OnlineShoppingUser user = OnlineShoppingUser.builder()
+                .id(id)
+                .email(email)
+                .name(name)
+                .build();
+        users.put(id, user);
         resultMap.put("abc", user);
         return "user_detail";
     }
 
-    @GetMapping("/users")
-    public String getUser(@RequestParam("name") String name,
+    @GetMapping("/users/{id}")
+    public String getUser(@PathVariable("id") String id,
                           Map<String, Object> resultMap) {
-        OnlineShoppingUser onlineShoppingUser = users.getOrDefault(name, user);
+        OnlineShoppingUser onlineShoppingUser = users.getOrDefault(id, user);
         resultMap.put("abc", onlineShoppingUser);
         return "user_detail";
     }
 
+    @DeleteMapping("/users/{id}")
+    public String deleteUser(@PathVariable("id") String id,
+                          Map<String, Object> resultMap) {
+        users.remove(id);
+        resultMap.put("users", users.values());
+        return "user_list";
+    }
+    @GetMapping("/users")
+    public String getUsers(Map<String, Object> resultMap) {
+        resultMap.put("users", users.values());
+        return "user_list";
+    }
+
+    @PutMapping("/users/{id}")
+    public String updateUser(@PathVariable("id") String id,
+                           @RequestParam("name") String name,
+                           @RequestParam("email") String email,
+                           Map<String, Object> resultMap) {
+        OnlineShoppingUser user = users.remove(id);
+        user.setName(name);
+        user.setEmail(email);
+        users.put(id, user);
+        resultMap.put("abc", user);
+        return "user_detail";
+    }
     @GetMapping("/users2")
     public ModelAndView getUser2(@RequestParam("name") String name) {
         OnlineShoppingUser onlineShoppingUser = users.getOrDefault(name, user);

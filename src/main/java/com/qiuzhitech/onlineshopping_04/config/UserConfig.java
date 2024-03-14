@@ -8,11 +8,11 @@ import org.springframework.context.annotation.Configuration;
 public class UserConfig {
     @Bean(name = "nobody")
     public OnlineShoppingUser userProvider() {
-        return new OnlineShoppingUser("Nobody", "@");
+        return new OnlineShoppingUser("0", "Nobody", "@");
     }
 
     @Bean(name = "lisi")
     public OnlineShoppingUser userProvider2() {
-        return new OnlineShoppingUser("lisi", "@");
+        return new OnlineShoppingUser("0", "lisi", "@");
     }
 }
