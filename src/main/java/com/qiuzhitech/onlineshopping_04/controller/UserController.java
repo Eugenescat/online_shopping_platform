@@ -1,6 +1,6 @@
 package com.qiuzhitech.onlineshopping_04.controller;
 
-import com.qiuzhitech.onlineshopping_04.model.OnlineShoppingUser;
+import com.qiuzhitech.onlineshopping_04.model.OnlineShoppingTestUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
@@ -12,15 +12,15 @@ import java.util.Map;
 @Controller
 public class UserController {
     @Resource(name = "nobody")
-    OnlineShoppingUser user;
+    OnlineShoppingTestUser user;
 
-    Map<String, OnlineShoppingUser> users = new HashMap<>();
+    Map<String, OnlineShoppingTestUser> users = new HashMap<>();
     @PostMapping("/users")
     public String createUser(@RequestParam("id") String id,
                              @RequestParam("name") String name,
                              @RequestParam("email") String email,
                              Map<String, Object> resultMap) {
-        OnlineShoppingUser user = OnlineShoppingUser.builder()
+        OnlineShoppingTestUser user = OnlineShoppingTestUser.builder()
                 .id(id)
                 .email(email)
                 .name(name)
@@ -33,7 +33,7 @@ public class UserController {
     @GetMapping("/users/{id}")
     public String getUser(@PathVariable("id") String id,
                           Map<String, Object> resultMap) {
-        OnlineShoppingUser onlineShoppingUser = users.getOrDefault(id, user);
+        OnlineShoppingTestUser onlineShoppingUser = users.getOrDefault(id, user);
         resultMap.put("abc", onlineShoppingUser);
         return "user_detail";
     }
@@ -56,7 +56,7 @@ public class UserController {
                            @RequestParam("name") String name,
                            @RequestParam("email") String email,
                            Map<String, Object> resultMap) {
-        OnlineShoppingUser user = users.remove(id);
+        OnlineShoppingTestUser user = users.remove(id);
         user.setName(name);
         user.setEmail(email);
         users.put(id, user);
@@ -65,7 +65,7 @@ public class UserController {
     }
     @GetMapping("/users2")
     public ModelAndView getUser2(@RequestParam("name") String name) {
-        OnlineShoppingUser onlineShoppingUser = users.getOrDefault(name, user);
+        OnlineShoppingTestUser onlineShoppingUser = users.getOrDefault(name, user);
         ModelAndView modelAndView = new ModelAndView();
         modelAndView.addObject("abc", onlineShoppingUser);
         modelAndView.setViewName("user_detail");

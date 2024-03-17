@@ -7,7 +7,7 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 @Builder
-public class OnlineShoppingUser {
+public class OnlineShoppingTestUser {
     public String id;
     public String name;
     public String email;
