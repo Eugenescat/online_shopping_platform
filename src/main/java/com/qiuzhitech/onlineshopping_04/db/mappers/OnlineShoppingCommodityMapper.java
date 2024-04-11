@@ -3,6 +3,7 @@ package com.qiuzhitech.onlineshopping_04.db.mappers;
 import com.qiuzhitech.onlineshopping_04.db.po.OnlineShoppingCommodity;
 
 import java.util.List;
+import java.util.Map;
 
 public interface OnlineShoppingCommodityMapper {
     int deleteByPrimaryKey(Long commodityId);
@@ -21,4 +22,7 @@ public interface OnlineShoppingCommodityMapper {
 
     List<OnlineShoppingCommodity> listCommodities();
 
+    int updateCommodityStock(long commodityId);
+
+    void deductStockSp(Map<String, Object> params);
 }

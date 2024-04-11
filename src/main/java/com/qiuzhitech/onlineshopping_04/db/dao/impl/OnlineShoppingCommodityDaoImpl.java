@@ -6,7 +6,9 @@ import com.qiuzhitech.onlineshopping_04.db.po.OnlineShoppingCommodity;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Repository
 public class OnlineShoppingCommodityDaoImpl implements OnlineShoppingCommodityDao {
@@ -40,7 +42,7 @@ public class OnlineShoppingCommodityDaoImpl implements OnlineShoppingCommodityDa
 
     @Override
     public int deductStock(long commodityId) {
-        return 0;
+        return commodityMapper.updateCommodityStock(commodityId);
     }
 
     @Override
@@ -56,5 +58,20 @@ public class OnlineShoppingCommodityDaoImpl implements OnlineShoppingCommodityDa
     @Override
     public List<OnlineShoppingCommodity> queryCommodityByKeyword(String keyword) {
         return null;
+    }
+
+    @Override
+    public int updateCommodityStock(long commodityId) {
+        return commodityMapper.updateCommodityStock(commodityId);
+    }
+
+    @Override
+    public int deductStockSp(long commodityId) {
+        Map<String,Object> params = new HashMap<>();
+        params.put("commodityId", commodityId);
+        params.put("res", 0);
+        commodityMapper.deductStockSp(params);
+        Object res = params.getOrDefault("res", 0);
+        return (int) res;
     }
 }

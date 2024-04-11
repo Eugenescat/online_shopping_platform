@@ -21,4 +21,8 @@ public interface OnlineShoppingCommodityDao {
     void revertStock(Long commodityId);
 
     List<OnlineShoppingCommodity> queryCommodityByKeyword(String keyword);
+
+    int updateCommodityStock(long commodityId);
+
+    int deductStockSp(long commodityId);
 }

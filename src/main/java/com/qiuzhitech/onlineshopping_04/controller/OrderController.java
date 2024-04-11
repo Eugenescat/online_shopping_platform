@@ -4,6 +4,7 @@ import com.qiuzhitech.onlineshopping_04.db.dao.OnlineShoppingCommodityDao;
 import com.qiuzhitech.onlineshopping_04.db.dao.OnlineShoppingOrderDao;
 import com.qiuzhitech.onlineshopping_04.db.po.OnlineShoppingCommodity;
 import com.qiuzhitech.onlineshopping_04.db.po.OnlineShoppingOrder;
+import com.qiuzhitech.onlineshopping_04.service.OrderService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,31 +24,21 @@ public class OrderController {
     @Resource
     OnlineShoppingCommodityDao commodityDao;
 
+    @Resource
+    OrderService orderService;
+
     @RequestMapping("/commodity/buy/{userId}/{commodityId}")
-    public String buyCommodity(@PathVariable("userId") String userId,
+    public String buyCommodity(@PathVariable("userId") String userIdStr,
                                @PathVariable("commodityId") String commodityIdStr,
                                Map<String, Object> resultMap) {
         long commodityId = Long.parseLong(commodityIdStr);
-        OnlineShoppingCommodity commodityDetail = commodityDao.getCommodityDetail(commodityId);
-        int availableStock = commodityDetail.getAvailableStock();
-        if (availableStock > 0) {
-            availableStock--;
-            commodityDetail.setAvailableStock(availableStock);
-            commodityDao.updateCommodity(commodityDetail);
+        long userId = Long.parseLong(userIdStr);
+//        OnlineShoppingOrder order = orderService.placeOrderOriginal(commodityId, userId);
+//        OnlineShoppingOrder order = orderService.placeOrderOneSQL(commodityId, userId);
+//        OnlineShoppingOrder order = orderService.processOrderSP(commodityId, userId);
+        OnlineShoppingOrder order = orderService.processOrderRedis(commodityId, userId);
 
-            OnlineShoppingOrder order = OnlineShoppingOrder.builder()
-                    .orderNo(UUID.randomUUID().toString())
-                    .commodityId(commodityId)
-                    .orderAmount(commodityDetail.getPrice().longValue())
-                    // 0: invalid order
-                    // 1. pending payment
-                    // 2. finish payment
-                    // 99. overtime order
-                    .orderStatus(1)
-                    .createTime(new Date())
-                    .userId(Long.parseLong(userId))
-                    .build();
-            orderDao.insertOrder(order);
+        if (order != null) {
             resultMap.put("resultInfo", "Create Order successfully！ OrderNum:" + order.getOrderNo());
             resultMap.put("orderNo", order.getOrderNo());
         } else {
