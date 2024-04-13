@@ -36,8 +36,8 @@ public class OrderController {
 //        OnlineShoppingOrder order = orderService.placeOrderOriginal(commodityId, userId);
 //        OnlineShoppingOrder order = orderService.placeOrderOneSQL(commodityId, userId);
 //        OnlineShoppingOrder order = orderService.processOrderSP(commodityId, userId);
-        OnlineShoppingOrder order = orderService.processOrderRedis(commodityId, userId);
-
+//        OnlineShoppingOrder order = orderService.processOrderRedis(commodityId, userId);
+          OnlineShoppingOrder order  = orderService.processOrderDistributedLock(commodityId, userId);
         if (order != null) {
             resultMap.put("resultInfo", "Create Order successfully！ OrderNum:" + order.getOrderNo());
             resultMap.put("orderNo", order.getOrderNo());

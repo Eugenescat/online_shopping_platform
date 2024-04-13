@@ -21,6 +21,29 @@ public class RedisService {
         return this;
     }
 
+    public boolean tryToGetDistributedLock(String lockKey, String requestId, int expireTime) {
+        Jedis client = jedisPool.getResource();
+        String result = client.set(lockKey, requestId, "NX", "PX", expireTime);
+        client.close();
+        if ("OK".equals(result)) {
+            return true;
+        }
+        return false;
+    }
+
+    public boolean releaseDistributedLock(String lockKey, String requestId) {
+        Jedis client = jedisPool.getResource();
+        String script = "if redis.call('get', KEYS[1]) == ARGV[1]" +
+                " then return redis.call('del', KEYS[1])" +
+                " else return 0 end";
+        Long result = (Long) client.eval(script,
+                Collections.singletonList(lockKey), Collections.singletonList(requestId));
+        if (result == 1L) {
+            return true;
+        }
+        return false;
+    }
+
     public void setValue(String key, String value) {
         Jedis jedisClient = jedisPool.getResource();
         jedisClient.set(key, value);

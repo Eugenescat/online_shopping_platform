@@ -1,4 +1,4 @@
-package com.qiuzhitech.onlineshopping_04.Component;
+package com.qiuzhitech.onlineshopping_04.component;
 
 import com.qiuzhitech.onlineshopping_04.db.dao.OnlineShoppingCommodityDao;
 import com.qiuzhitech.onlineshopping_04.db.po.OnlineShoppingCommodity;

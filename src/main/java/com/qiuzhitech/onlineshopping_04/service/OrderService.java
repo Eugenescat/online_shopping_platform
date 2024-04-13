@@ -10,6 +10,9 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.Date;
 import java.util.UUID;
+import java.util.concurrent.locks.LockSupport;
+
+import static jdk.nashorn.internal.objects.NativeMath.random;
 
 @Service
 @Slf4j
@@ -85,6 +88,32 @@ public class OrderService {
             return createOrder(commodityId, onlineShoppingCommodity.getPrice(), userId);
         }
         log.info("processOrderRedis failed due to no available stock, commodityId:" + commodityId);
+        return null;
+    }
+    public OnlineShoppingOrder processOrderDistributedLock(long commodityId, long userId) {
+        String lockKey = "lock_commodity:" + commodityId;
+        String requestId = UUID.randomUUID().toString();
+        int retry = 0;
+        boolean result = false;
+        while (!result && retry < 3) {
+            result = redisService.tryToGetDistributedLock(lockKey, requestId, 5000);
+            if (result) break;
+            long nanos = 3_000_000_000L + (long)(random(100000) * 1000_000L);
+            // 3 seconds in nanoseconds
+            LockSupport.parkNanos(nanos);
+            retry++;
+        }
+        if (result) {
+            OnlineShoppingCommodity onlineShoppingCommodity = commodityDao.getCommodityDetail(commodityId);
+            int affectedRowCount = commodityDao.updateCommodityStock(commodityId);
+            OnlineShoppingOrder order = null;
+            if (affectedRowCount >= 0) {
+                order = createOrder(commodityId, onlineShoppingCommodity.getPrice(), userId);
+            }
+            redisService.releaseDistributedLock(lockKey, requestId);
+            return order;
+        }
+        log.info("processOrderRedis failed due to not fetching Lock, commodityId:" + commodityId);
         return null;
     }
 
