@@ -4,6 +4,7 @@ import com.qiuzhitech.onlineshopping_04.db.dao.OnlineShoppingCommodityDao;
 import com.qiuzhitech.onlineshopping_04.db.dao.OnlineShoppingOrderDao;
 import com.qiuzhitech.onlineshopping_04.db.po.OnlineShoppingCommodity;
 import com.qiuzhitech.onlineshopping_04.db.po.OnlineShoppingOrder;
+<<<<<<< HEAD
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -118,4 +119,48 @@ public class OrderService {
     }
 
 
+=======
+
+import org.springframework.stereotype.Service;
+
+import java.util.Date;
+import java.util.UUID;
+
+import javax.annotation.Resource;
+
+@Service
+public class OrderService {
+  @Resource
+  OnlineShoppingOrderDao orderDao;
+
+  @Resource
+  OnlineShoppingCommodityDao commodityDao;
+
+  public OnlineShoppingOrder placeOrder(long commodityId, long userId) {
+    OnlineShoppingCommodity commodityDetail = commodityDao.getCommodityDetail(commodityId);
+    int availableStock = commodityDetail.getAvailableStock();
+    if (availableStock > 0) {
+      availableStock--;
+      commodityDetail.setAvailableStock(availableStock);
+      commodityDao.updateCommodity(commodityDetail);
+
+      OnlineShoppingOrder order = OnlineShoppingOrder.builder()
+              .orderNo(UUID.randomUUID().toString())
+              .commodityId(commodityId)
+              .orderAmount(commodityDetail.getPrice().longValue())
+              // 0: invalid order
+              // 1. pending payment
+              // 2. finish payment
+              // 99. overtime order
+              .orderStatus(1)
+              .createTime(new Date())
+              .userId(userId)
+              .build();
+      orderDao.insertOrder(order);
+      return order;
+    } else {
+      return null;
+    }
+  }
+>>>>>>> 11ec87d (ordercontroller; orderService)
 }
