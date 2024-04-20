@@ -23,6 +23,7 @@ public class RedisService {
 
     public boolean tryToGetDistributedLock(String lockKey, String requestId, int expireTime) {
         Jedis client = jedisPool.getResource();
+        // NX: Only set the key if it does not already exist.
         String result = client.set(lockKey, requestId, "NX", "PX", expireTime);
         client.close();
         if ("OK".equals(result)) {
@@ -36,8 +37,10 @@ public class RedisService {
         String script = "if redis.call('get', KEYS[1]) == ARGV[1]" +
                 " then return redis.call('del', KEYS[1])" +
                 " else return 0 end";
+        // check if the lock is still held by the current thread
         Long result = (Long) client.eval(script,
                 Collections.singletonList(lockKey), Collections.singletonList(requestId));
+        // if the lock is still held by the current thread, release it
         if (result == 1L) {
             return true;
         }

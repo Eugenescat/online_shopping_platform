@@ -18,7 +18,8 @@ class RocketMQServiceTest {
         int i = 20;
         while (i>0) {
             i--;
-            rocketMQService.sendMessage("consumerTopic", "message" + i + ": Today is " + new Date());
+            rocketMQService.sendMessage(
+                    "consumerTopic", "message" + i + ": Today is " + new Date());
         }
     }
 }
