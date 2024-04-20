@@ -1,9 +1,11 @@
 package com.qiuzhitech.onlineshopping_04.service;
 
+import com.alibaba.fastjson.JSON;
 import com.qiuzhitech.onlineshopping_04.db.dao.OnlineShoppingCommodityDao;
 import com.qiuzhitech.onlineshopping_04.db.dao.OnlineShoppingOrderDao;
 import com.qiuzhitech.onlineshopping_04.db.po.OnlineShoppingCommodity;
 import com.qiuzhitech.onlineshopping_04.db.po.OnlineShoppingOrder;
+import com.qiuzhitech.onlineshopping_04.service.mq.RocketMQService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +25,9 @@ public class OrderService {
     OnlineShoppingOrderDao orderDao;
     @Resource
     RedisService redisService;
+
+    @Resource
+    RocketMQService rocketMQService;
 
     public OnlineShoppingOrder placeOrderOriginal(long commodityId, long userId) {
         OnlineShoppingCommodity commodityDetail = commodityDao.getCommodityDetail(commodityId);
@@ -81,8 +86,9 @@ public class OrderService {
 
     public OnlineShoppingOrder processOrderRedis(long commodityId, long userId) {
         String redisKey = "commodity:" + commodityId;
-        long deductedStock = redisService.stockDeduct(redisKey);
+        long deductedStock = redisService.stockDeduct(redisKey); // 100 K
         if (deductedStock >= 0) {
+            //10k
             OnlineShoppingCommodity onlineShoppingCommodity = commodityDao.getCommodityDetail(commodityId);
             commodityDao.deductStock(commodityId);
             return createOrder(commodityId, onlineShoppingCommodity.getPrice(), userId);
@@ -117,5 +123,29 @@ public class OrderService {
         return null;
     }
 
+    public OnlineShoppingOrder processOrderRedisWithMQ(long commodityId, long userId) {
+        String redisKey = "commodity:" + commodityId;
+        long deductedStock = redisService.stockDeduct(redisKey); // 100 K
+        if (deductedStock >= 0) {
+            //10k
+            OnlineShoppingOrder order = OnlineShoppingOrder.builder()
+                    .orderNo(UUID.randomUUID().toString())
+                    .commodityId(commodityId)
+                    // 0: invalid order
+                    // 1. pending payment
+                    // 2. finish payment
+                    // 99. overtime order
+                    .userId(userId)
+                    .build();
+            try {
+                rocketMQService.sendMessage("createOrder", JSON.toJSONString(order));
+                return order;
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        }
+        log.info("processOrderRedis failed due to no available stock, commodityId:" + commodityId);
+        return null;
+    }
 
 }

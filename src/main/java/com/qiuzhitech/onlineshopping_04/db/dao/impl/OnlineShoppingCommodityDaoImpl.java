@@ -52,7 +52,7 @@ public class OnlineShoppingCommodityDaoImpl implements OnlineShoppingCommodityDa
 
     @Override
     public void revertStock(Long commodityId) {
-
+        commodityMapper.revertStock(commodityId);
     }
 
     @Override
