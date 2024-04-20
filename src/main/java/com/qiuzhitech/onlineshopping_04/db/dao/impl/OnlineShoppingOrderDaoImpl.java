@@ -28,7 +28,7 @@ public class OnlineShoppingOrderDaoImpl implements OnlineShoppingOrderDao {
 
     @Override
     public int updateOrder(OnlineShoppingOrder order) {
-        return 0;
+        return orderMapper.updateByPrimaryKey(order);
     }
 
     @Override

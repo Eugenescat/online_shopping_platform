@@ -88,4 +88,43 @@ public class RedisService {
             return -1;
         }
     }
+
+    public boolean isInDenyList(Long userId, Long commodityId) {
+        Jedis jedisClient = jedisPool.getResource();
+
+        // key: denyList: 123
+        // values: set of {1,2,3,4}
+        Boolean isInDenyList = jedisClient.sismember("denyList:" + userId,
+                String.valueOf(commodityId));
+        jedisClient.close();
+        log.info("userId: {} , commodityId {} is InDenyList result: {}", userId, commodityId,
+                isInDenyList);
+        return isInDenyList;
+    }
+
+    public void addToDenyList(Long userId, Long commodityId) {
+        Jedis jedisClient = jedisPool.getResource();
+        // key: denyList: 123
+        // values: set of {1,2}
+        jedisClient.sadd("denyList:" + userId,
+                String.valueOf(commodityId));
+        jedisClient.close();
+        log.info("Add userId: {} into denyList for commodityId: {}", userId, commodityId);
+    }
+    public void removeFromDenyList(Long userId, Long commodityId) {
+        Jedis jedisClient = jedisPool.getResource();
+        // key: denyList: 123
+        // values: set of {1}
+        jedisClient.srem("denyList:" + userId,
+                String.valueOf(commodityId));
+        jedisClient.close();
+        log.info("Remove userId: {} into denyList for commodityId: {}", userId, commodityId);
+    }
+
+
+    public void revertStock(String redisKey) {
+        Jedis jedisClient = jedisPool.getResource();
+        jedisClient.incr(redisKey);
+        jedisClient.close();
+    }
 }

@@ -25,4 +25,6 @@ public interface OnlineShoppingCommodityMapper {
     int updateCommodityStock(long commodityId);
 
     void deductStockSp(Map<String, Object> params);
+
+    void revertStock(Long commodityId);
 }
