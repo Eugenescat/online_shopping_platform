@@ -2,6 +2,8 @@ package com.qiuzhitech.onlineshopping_04.controller;
 
 import com.qiuzhitech.onlineshopping_04.db.dao.OnlineShoppingCommodityDao;
 import com.qiuzhitech.onlineshopping_04.db.po.OnlineShoppingCommodity;
+import com.qiuzhitech.onlineshopping_04.service.EsService;
+import com.qiuzhitech.onlineshopping_04.service.SearchService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,6 +16,11 @@ public class CommodityController {
 
     @Resource
     OnlineShoppingCommodityDao commodityDao;
+    @Resource
+    SearchService searchService;
+
+    @Resource
+    EsService esService;
 
     @RequestMapping("/addItem")
     public String addItem() {
@@ -42,6 +49,7 @@ public class CommodityController {
 
         resultMap.put("Item", commodity);
         commodityDao.insertCommodity(commodity);
+        esService.addCommodityToEs(commodity);
         return   "add_commodity_success";
     }
 
@@ -65,5 +73,12 @@ public class CommodityController {
         OnlineShoppingCommodity commodityDetail = commodityDao.getCommodityDetail(Long.parseLong(commodityId));
         resultMap.put("commodity", commodityDetail);
         return "item_detail";
+    }
+    @PostMapping("/searchAction")
+    public String search(@RequestParam("keyWord") String keyWord,
+                         Map<String, Object> resultMap) {
+        List<OnlineShoppingCommodity> onlineShoppingCommodities = searchService.searchCommoditiesWithEs(keyWord, 0, 10);
+        resultMap.put("itemList", onlineShoppingCommodities);
+        return "search_items";
     }
 }

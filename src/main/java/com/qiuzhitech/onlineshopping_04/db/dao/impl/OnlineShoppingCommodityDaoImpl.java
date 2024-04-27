@@ -57,7 +57,8 @@ public class OnlineShoppingCommodityDaoImpl implements OnlineShoppingCommodityDa
 
     @Override
     public List<OnlineShoppingCommodity> queryCommodityByKeyword(String keyword) {
-        return null;
+        String keywordPattern = "%" + keyword + "%";
+        return commodityMapper.queryCommodityByKeyword(keywordPattern);
     }
 
     @Override

@@ -27,4 +27,6 @@ public interface OnlineShoppingCommodityMapper {
     void deductStockSp(Map<String, Object> params);
 
     void revertStock(Long commodityId);
+
+    List<OnlineShoppingCommodity> queryCommodityByKeyword(String keywordPattern);
 }
