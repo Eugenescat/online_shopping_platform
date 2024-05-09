@@ -35,7 +35,7 @@ public class OrderController {
     @RequestMapping("/commodity/buy/{userId}/{commodityId}")
     public String buyCommodity(@PathVariable("userId") String userIdStr,
                                @PathVariable("commodityId") String commodityIdStr,
-                               Map<String, Object> resultMap) {
+                               Map<String, Object> resultMap) throws Exception {
         long commodityId = Long.parseLong(commodityIdStr);
         long userId = Long.parseLong(userIdStr);
 
@@ -47,7 +47,7 @@ public class OrderController {
 //        OnlineShoppingOrder order = orderService.placeOrderOriginal(commodityId, userId);
 //        OnlineShoppingOrder order = orderService.placeOrderOneSQL(commodityId, userId);
 //        OnlineShoppingOrder order = orderService.processOrderSP(commodityId, userId);
-        OnlineShoppingOrder order = orderService.processOrderRedisWithMQ(commodityId, userId);
+        OnlineShoppingOrder order = orderService.processOrderRedisWithMessageQ(commodityId, userId);
  //         OnlineShoppingOrder order  = orderService.processOrderDistributedLock(commodityId, userId);
         if (order != null) {
             resultMap.put("resultInfo", "Create Order successfully！ OrderNum:" + order.getOrderNo());

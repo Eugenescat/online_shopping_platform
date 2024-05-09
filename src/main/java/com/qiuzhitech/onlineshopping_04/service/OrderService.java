@@ -5,7 +5,6 @@ import com.qiuzhitech.onlineshopping_04.db.dao.OnlineShoppingCommodityDao;
 import com.qiuzhitech.onlineshopping_04.db.dao.OnlineShoppingOrderDao;
 import com.qiuzhitech.onlineshopping_04.db.po.OnlineShoppingCommodity;
 import com.qiuzhitech.onlineshopping_04.db.po.OnlineShoppingOrder;
-<<<<<<< HEAD
 
 import com.qiuzhitech.onlineshopping_04.service.mq.RocketMQService;
 import lombok.extern.slf4j.Slf4j;
@@ -147,6 +146,31 @@ public class OrderService {
             }
         }
         log.info("processOrderRedis failed due to no available stock, commodityId:" + commodityId);
+        return null;
+    }
+
+    public OnlineShoppingOrder processOrderRedisWithMessageQ(long commodityId, long userId) throws Exception {
+        String redisKey = "commodity:" + commodityId;
+        long deductedStock = redisService.stockDeduct(redisKey); // 100 K
+        if (deductedStock >= 0) {
+            //10k
+            OnlineShoppingOrder order = OnlineShoppingOrder.builder()
+                    .orderNo(UUID.randomUUID().toString())
+                    .commodityId(commodityId)
+                    // 0: invalid order
+                    // 1. pending payment
+                    // 2. finish payment
+                    // 99. overtime order
+                    .userId(userId)
+                    .build();
+//            OnlineShoppingCommodity onlineShoppingCommodity = commodityDao.getCommodityDetail(commodityId);
+//            commodityDao.deductStock(commodityId);
+//            return createOrder(commodityId, onlineShoppingCommodity.getPrice(), userId);
+
+            rocketMQService.sendMessage("sendOrder", JSON.toJSONString(order));
+            return order;
+        }
+        log.info("processOrderRedisWithMessageQ failed due to no available stock, commodityId:" + commodityId);
         return null;
     }
 }
