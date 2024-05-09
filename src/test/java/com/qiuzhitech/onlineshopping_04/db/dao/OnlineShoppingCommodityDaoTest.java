@@ -20,7 +20,7 @@ class OnlineShoppingCommodityDaoTest {
     @Test
     void insertCommodity() {
         OnlineShoppingCommodity commodity = OnlineShoppingCommodity.builder()
-                .commodityId(125L)
+//                .commodityId(125L)
                 .commodityName("TestCommodity")
                 .commodityDesc("desc")
                 .availableStock(111)

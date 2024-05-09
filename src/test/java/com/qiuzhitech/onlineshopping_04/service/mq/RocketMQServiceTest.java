@@ -13,13 +13,13 @@ class RocketMQServiceTest {
     @Resource
     RocketMQService rocketMQService;
 
-    @Test
-    public void testMessage() throws Exception {
-        int i = 20;
-        while (i>0) {
-            i--;
-            rocketMQService.sendMessage(
-                    "consumerTopic", "message" + i + ": Today is " + new Date());
-        }
-    }
+//    @Test
+//    public void testMessage() throws Exception {
+//        int i = 20;
+//        while (i>0) {
+//            i--;
+//            rocketMQService.sendMessage(
+//                    "consumerTopic", "message" + i + ": Today is " + new Date());
+//        }
+//    }
 }

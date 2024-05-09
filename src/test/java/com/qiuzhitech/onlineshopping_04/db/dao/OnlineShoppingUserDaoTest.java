@@ -16,7 +16,7 @@ class OnlineShoppingUserDaoTest {
     @Test
     void insertUser() {
         OnlineShoppingUser user = OnlineShoppingUser.builder()
-                .userId(123L)
+//                .userId(123L)
                 .userType(1)
                 .name("zhangsan")
                 .email("zs@hotmail.com")
