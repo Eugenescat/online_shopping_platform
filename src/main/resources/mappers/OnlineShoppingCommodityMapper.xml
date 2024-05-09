@@ -38,7 +38,12 @@
       #{commodityId, jdbcType=BIGINT, mode=IN},
       #{res,jdbcType=INTEGER, mode=OUT})
   </select>
-  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    <select id="queryCommodityByKeyword"
+            resultType="com.qiuzhitech.onlineshopping_04.db.po.OnlineShoppingCommodity">
+      select  <include refid="Base_Column_List" /> FROM online_shopping_commodity where
+        commodity_desc like #{keywordPattern,jdbcType=VARCHAR};
+    </select>
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
     delete from online_shopping_commodity
     where commodity_id = #{commodityId,jdbcType=BIGINT}
   </delete>
